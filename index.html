@@ -3244,7 +3244,12 @@ html.wylo-light .wylo-kanban-poles .dot{filter:invert(1)}
 <style>.main .timebar .labels-head{align-self:stretch!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box}</style>
 <style>.bestiaire-cal-year .bestiaire-cal-cell span,.bestiaire-cal-month .bestiaire-cal-cell span{transform:translate3d(var(--calendar-label-offset,0px),0,0);transition:opacity .20s linear}.main.bestiaire-panning .axis-days{will-change:transform;transition:none!important}</style>
 <style>.cal-morph{display:inline-flex!important;overflow:visible!important;max-width:none!important;white-space:nowrap;position:relative}.cal-morph i{font-style:normal;display:inline-block}.cal-tail{opacity:1;transition:opacity .32s cubic-bezier(.22,.61,.36,1)}.cal-short .cal-tail{opacity:0}.bestiaire-cal-day .cal-morph{align-self:center;transform:translateX(0);transition:transform .32s cubic-bezier(.22,.61,.36,1)}.bestiaire-cal-day.cal-short .cal-morph,.bestiaire-cal-day .cal-short .cal-morph{transform:translateX(var(--cal-tail-half,0px))}.bestiaire-cal-month .cal-morph{transition:transform .24s ease-out,opacity .25s ease!important}@media(prefers-reduced-motion:reduce){.cal-tail,.cal-morph{transition:none!important}}</style>
-<style>.bestiaire-cal-month .cal-morph,.bestiaire-cal-year .bestiaire-cal-cell span{transition:opacity .25s linear!important}.main.bestiaire-panning .axis-days,.main.bestiaire-panning .gantt-bar,.main.bestiaire-panning .dep-svg{transition:none!important}</style></head><body><style>#wyloCloudGate{position:fixed;inset:0;z-index:2147483647;background:#202027;display:grid;place-items:center;color:#f6f6fa;font-family:inherit}#wyloCloudGate[hidden],#wyloCloudLogin[hidden],#wyloCloudLogout[hidden]{display:none!important}#wyloCloudGate>div{max-width:420px;padding:28px;text-align:center}#wyloCloudGate button{margin-top:18px;padding:12px 20px;border-radius:24px;background:#fff;color:#222;border:0;cursor:pointer;font:inherit}</style><div id="wyloCloudGate" role="dialog" aria-modal="true"><div><h2>WYLO</h2><p id="wyloCloudMessage">Connexion à Firebase…</p><button id="wyloCloudLogin" hidden>Se connecter avec Google</button></div></div>
+<style>.bestiaire-cal-month .cal-morph,.bestiaire-cal-year .bestiaire-cal-cell span{transition:opacity .25s linear!important}.main.bestiaire-panning .axis-days,.main.bestiaire-panning .gantt-bar,.main.bestiaire-panning .dep-svg{transition:none!important}</style><style id="wylo-calendar-label-fix">
+.axis-head .bestiaire-cal-year .bestiaire-cal-cell,.axis-head .bestiaire-cal-month .bestiaire-cal-cell{position:relative;align-items:flex-start!important;justify-content:center!important;padding:0!important}
+.axis-head .bestiaire-cal-year .bestiaire-cal-cell>span,.axis-head .bestiaire-cal-month .bestiaire-cal-cell>span{display:inline-flex!important;flex:none!important;align-self:flex-start!important;width:max-content!important;max-width:none!important;min-width:0!important;overflow:visible!important;transform:translate3d(var(--calendar-label-offset,0px),0,0)!important}
+.axis-head .bestiaire-cal-month .cal-short .cal-tail,.axis-head .bestiaire-cal-month .wylo-edge-short .cal-tail{display:none!important}
+</style>
+</head><body><style>#wyloCloudGate{position:fixed;inset:0;z-index:2147483647;background:#202027;display:grid;place-items:center;color:#f6f6fa;font-family:inherit}#wyloCloudGate[hidden],#wyloCloudLogin[hidden],#wyloCloudLogout[hidden]{display:none!important}#wyloCloudGate>div{max-width:420px;padding:28px;text-align:center}#wyloCloudGate button{margin-top:18px;padding:12px 20px;border-radius:24px;background:#fff;color:#222;border:0;cursor:pointer;font:inherit}</style><div id="wyloCloudGate" role="dialog" aria-modal="true"><div><h2>WYLO</h2><p id="wyloCloudMessage">Connexion à Firebase…</p><button id="wyloCloudLogin" hidden>Se connecter avec Google</button></div></div>
 <div class="app"><header class="top"><div class="header-identity"><div class="wylo-settings-wrap" id="wyloSettingsWrap">
 <button class="pill fullscreen wylo-settings-trigger" id="wyloSettingsToggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="wyloSettingsMenu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="wylo-settings-menu" id="wyloSettingsMenu" role="group" aria-label="Menu principal" hidden>
@@ -3635,7 +3640,37 @@ let scaleTimer=0;
 function setScale(v){const anchors=['day','week','month','year'],names=['Jour','Semaine','Mois','Année'];let z=typeof v==='number'?Math.max(0,Math.min(3,v)):anchors.indexOf(v);if(typeof v==='number'&&Math.abs(z-Math.round(z))<=.045)z=Math.round(z);if(z<0)return;if(z===bestiaireZoom){$('bestiaireScale').value=z;return;}const previous=periodDays();bestiaireZoom=z;scale=bestiaireZoom>=2?'year':periodDays()>=21?'month':periodDays()>=4?'week':'day';const slider=$('bestiaireScale');slider.value=z;slider.setAttribute('aria-valuetext',Math.round(periodDays())+' jours');document.querySelectorAll('.bestiaire-scale-labels span').forEach((s,i)=>s.classList.toggle('selected',Math.abs(i-z)<.05));renderGantt(previous)}
 function periodDays(){const a=[1,7,31,365],i=Math.min(2,Math.floor(bestiaireZoom));return a[i]*Math.pow(a[i+1]/a[i],bestiaireZoom-i)}
 let bestiaireLabelFrame=0;
-function bestiaireMonthTitle(immediate=false){if(bestiaireLabelFrame){if(!immediate)return;cancelAnimationFrame(bestiaireLabelFrame);bestiaireLabelFrame=0;}const update=()=>{bestiaireLabelFrame=0;const head=document.querySelector('.axis-head');if(!head)return;const bounds=head.getBoundingClientRect();const updates=[];for(const cell of head.querySelectorAll('.bestiaire-cal-year .bestiaire-cal-cell,.bestiaire-cal-month .bestiaire-cal-cell')){const rect=cell.getBoundingClientRect(),span=cell.querySelector('span');if(!span)continue;const left=Math.max(bounds.left,rect.left),right=Math.min(bounds.right,rect.right),visible=Math.max(0,right-left),w=span.classList.contains('cal-morph')?(cell.classList.contains('cal-short')?span.firstElementChild.getBoundingClientRect().width:span.scrollWidth):span.getBoundingClientRect().width;updates.push([cell,span,(left+right)/2-rect.left-w/2,Math.max(0,Math.min(1,(visible-w-2)/16))]);}for(const [cell,span,x,opacity] of updates){cell.style.setProperty('--calendar-label-offset',x+'px');span.style.opacity=String(opacity);}};if(immediate===true)update();else bestiaireLabelFrame=requestAnimationFrame(update);}
+function bestiaireMonthTitle(immediate=false){
+ if(bestiaireLabelFrame){cancelAnimationFrame(bestiaireLabelFrame);bestiaireLabelFrame=0;}
+ const update=()=>{
+  bestiaireLabelFrame=0;
+  const head=document.querySelector('.axis-head');if(!head)return;
+  const bounds=head.getBoundingClientRect();
+  const cells=Array.from(head.querySelectorAll('.bestiaire-cal-year .bestiaire-cal-cell,.bestiaire-cal-month .bestiaire-cal-cell'));
+  const updates=cells.map(cell=>{
+   const rect=cell.getBoundingClientRect(),span=cell.querySelector('span');if(!span)return null;
+   const left=Math.max(bounds.left,rect.left),right=Math.min(bounds.right,rect.right),visible=Math.max(0,right-left);
+   const full=span.classList.contains('cal-morph');
+   return {cell,span,rect,left,right,visible,full};
+  }).filter(Boolean);
+  for(const a of updates){
+   if(a.full){
+    const first=a.span.firstElementChild,tail=a.span.lastElementChild;
+    const shortWidth=first.getBoundingClientRect().width;
+    const fullWidth=shortWidth+tail.getBoundingClientRect().width;
+    // The global zoom chooses full/short; a partially visible month may need the short form too.
+    a.cell.classList.toggle('wylo-edge-short',a.visible<fullWidth+4);
+   }
+  }
+  for(const a of updates){
+   const w=a.span.getBoundingClientRect().width;
+   const x=(a.left+a.right)/2-a.rect.left-a.cell.clientLeft-w/2;
+   a.cell.style.setProperty('--calendar-label-offset',Math.max(0,x)+'px');
+   a.span.style.opacity=a.visible>=w+2?'1':'0';
+  }
+ };
+ if(immediate===true)update();else bestiaireLabelFrame=requestAnimationFrame(update);
+}
 function renderGantt(previousPeriod,deferFocus=false){cancelAnimationFrame(wyloFocusFrame);if(wyloView==='kanban'){updateCounts();renderKanban();return;}const main=document.querySelector('.main');clearTimeout(scaleTimer);main.classList.remove('scale-motion');updateTodayButton();updateCounts();const all=visibleTasks();const vp=$('viewport'),content=$('ganttInner');bestiaireMonthTitle();const available=Math.max(320,vp.clientWidth-labelWidth),dayWidth=available/periodDays(),totalDays=Math.max(Math.ceil(periodDays()*3),Math.max(0,...all.map(t=>dd(t.end||t.start,iso(timelineLeft))))+30),totalWidth=totalDays*dayWidth;
  const axis=$('axisDays');const head=document.querySelector('.axis-head');const measure=document.createElement('span');measure.className='bestiaire-cal-measure';axis.appendChild(measure);
  const fmtDay=new Intl.DateTimeFormat('fr-FR',{weekday:'long'}),fmtMonth=new Intl.DateTimeFormat('fr-FR',{month:'long'});const days=Array.from({length:7},(_,i)=>fmtDay.format(new Date(2024,0,i+1)).toUpperCase()),months=Array.from({length:12},(_,i)=>fmtMonth.format(new Date(2024,i,1)).toUpperCase());function maxText(labels){return Math.max(...labels.map(s=>{measure.textContent=s;return measure.getBoundingClientRect().width}))+4;}
@@ -3685,7 +3720,7 @@ function renderGantt(previousPeriod,deferFocus=false){cancelAnimationFrame(wyloF
   void content.offsetWidth;
   main.classList.add('scale-motion');
   main.style.setProperty('--span-ratio',String(totalDays/periodDays()));
-  scaleTimer=setTimeout(()=>main.classList.remove('scale-motion'),320);
+  scaleTimer=setTimeout(()=>{main.classList.remove('scale-motion');bestiaireMonthTitle(true);},320);
  }
 }
 // Coudes toujours horizontaux/verticaux, arrondis par une courbe quadratique.
@@ -3909,7 +3944,10 @@ window.addEventListener('resize',wyloResizeTitle);document.fonts?.ready.then(wyl
 $('faddDep').onclick=addDependency;$('alertClose').onclick=()=>$('alert').classList.remove('open');$('dbExport').onclick=exportJSON;$('dbImport').onclick=()=>$('importfile').click();$('importfile').onchange=e=>importJSON(e.target.files[0]);$('dbReset').onclick=()=>{if(confirm('ATTENTION : réinitialiser remplacera TOUTES les modifications partagées (tickets, dates, états et dépendances) par le catalogue intégré de '+INITIAL.length+' tickets.\n\nCette action est irréversible sans sauvegarde JSON préalable.\n\nSouhaites-tu vraiment réinitialiser ?')){tasks=structuredClone(INITIAL).map(normalize);persist();setDbFilters();renderDatabase();renderGantt()}};$('depToggle').onclick=()=>{depVisible=!depVisible;if(!depVisible){wyloFocusTicket=null;wyloFocusPriorDep=null;}depDrawNext=depVisible;$('depToggle').classList.toggle('on',depVisible);$('depToggle').setAttribute('aria-pressed',String(depVisible));$('depToggle').title=depVisible?'Masquer les dépendances':'Afficher les dépendances';renderGantt()};$('previous').onclick=()=>advanceTimeline(-1);$('next').onclick=()=>advanceTimeline(1);$('today').onclick=setToday;(function(){
  const head=document.querySelector('.axis-head'),main=document.querySelector('.main');
  let drag=null,frame=0;
- $('viewport').addEventListener('scroll',()=>{bestiaireMonthTitle(-$('viewport').scrollLeft);});head.style.touchAction='pan-y';head.style.cursor='grab';head.style.userSelect='none';
+ $('viewport').addEventListener('scroll',()=>{bestiaireMonthTitle(-$('viewport').scrollLeft);});
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>bestiaireMonthTitle()).observe(head);
+ $('axisDays').addEventListener('transitionend',()=>bestiaireMonthTitle(true));
+ if(document.fonts)document.fonts.ready.then(()=>bestiaireMonthTitle());head.style.touchAction='pan-y';head.style.cursor='grab';head.style.userSelect='none';
  function move(now){frame=0;if(!drag)return;const target=drag.x-drag.start;const dt=drag.lastTime?Math.min(50,now-drag.lastTime):16.67;drag.lastTime=now;drag.pan+=(target-drag.pan)*(1-Math.exp(-dt/110));if(Math.abs(target-drag.pan)<.005)drag.pan=target;main.style.setProperty('--bestiaire-pan',drag.pan+'px');bestiaireMonthTitle(true);if(drag.pan!==target)frame=requestAnimationFrame(move);}
  head.addEventListener('pointerdown',e=>{if(e.button!==0||drag)return;const width=Math.max(320,$('viewport').clientWidth-labelWidth);drag={id:e.pointerId,start:e.clientX,x:e.clientX,pan:0,dayWidth:width/periodDays()};head.setPointerCapture(e.pointerId);head.style.cursor='grabbing';main.classList.add('bestiaire-panning');});
  head.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.x=e.clientX;if(!frame)frame=requestAnimationFrame(move);});
